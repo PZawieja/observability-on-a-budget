@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_load_log
+    description: One row per file load, with the file's header as a list of column names.
+    columns:
+      - name: load_id
+        data_tests: [unique, not_null]
+      - name: loaded_at
+        data_tests: [not_null]
+  - name: stg_fault_log
+    description: >-
+      Ground truth: every planted fault and benign calendar effect. Faults after
+      tuning_end_date are held out (thresholds were tuned before them).
+    columns:
+      - name: fault_id
+        data_tests: [unique, not_null]
+      - name: fault_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [late_load, partial_load, duplicate_load, schema_change, null_spike, unit_change, calendar_effect]
+  - name: stg_triage_notes
+    description: AI notes from triage/notes.jsonl, one row per alert per cache key.
+  - name: stg_triage_runs
+    description: One row per `obs triage` run that sent requests.

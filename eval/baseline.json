@@ -1,0 +1,6 @@
+{
+  "detected_pct": 93.3,
+  "critical_paged_pct": 91.7,
+  "ai_cause_accuracy_pct": 90.1,
+  "ai_cost_per_alert_usd": 0.002432
+}

@@ -1,0 +1,41 @@
+[project]
+name = "observability-on-a-budget"
+version = "0.1.0"
+description = "Data monitoring for almost nothing: SQL monitors in dbt, rules triage, advisory AI notes, scored against planted faults."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Piotr Zawieja" }]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14",
+    "dbt-duckdb>=1.9",
+    "duckdb>=1.1",
+    "pyyaml>=6",
+]
+
+[project.scripts]
+obs = "obs_budget.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "sqlfluff>=4.5.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.20,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "obs_budget"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = ["warehouse/dbt/dbt_packages", "warehouse/dbt/target"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

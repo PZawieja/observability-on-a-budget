@@ -1,0 +1,7 @@
+ledgerkite_obs:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('OBS_DUCKDB_PATH', 'ledgerkite.duckdb') }}"
+      threads: 4

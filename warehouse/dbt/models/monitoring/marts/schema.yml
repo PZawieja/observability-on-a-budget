@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fct_alerts
+    description: >-
+      One row per alert with the context from the "40 data alerts at 6am" post
+      (upstream failures, downstream dependents, false-positive history) and the
+      post's triage rules applied in SQL.
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+      - name: monitor
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [freshness, volume, variance, null_rate, uniqueness, schema]
+      - name: severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [critical, high, low]
+      - name: action
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [page_oncall, fix_today, monitor, auto_acknowledge]
+      - name: historical_false_positive_rate
+        description: Share of the previous 28 monitored days on which this monitor fired without a real fault.
+  - name: fct_alert_triage
+    description: fct_alerts plus the advisory AI note for the current prompt version. The note never changes `action`.
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+      - name: ai_likely_cause
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [late_load, partial_load, duplicate_load, schema_change, null_spike, unit_change, calendar_effect, noise]
+  - name: fct_triage_runs
+    description: One row per AI triage run with real token counts and cost at Batch prices.
+    columns:
+      - name: run_id
+        data_tests: [unique, not_null]

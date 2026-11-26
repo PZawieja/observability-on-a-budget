@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Daily files from Ledgerkite's billing system and product, loaded by `obs load`.
+    tables:
+      - name: billing_events
+        description: Charges, overages, seat changes and refunds, one file per day.
+      - name: product_usage
+        description: One row per active account per day.
+      - name: accounts
+        description: Full account snapshot, one file per day.
+      - name: load_log
+        description: One row per file load. Stands in for warehouse load history such as Snowflake COPY_HISTORY.

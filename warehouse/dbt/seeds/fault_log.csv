@@ -1,0 +1,21 @@
+fault_id,data_date,table_name,fault_type,detail,is_fault,critical,held_out
+F01,2026-09-01,billing_events,calendar_effect,first-of-month invoicing run,false,false,false
+F02,2026-09-03,billing_events,late_load,"file landed 09:40, after the 06:00 run",true,true,false
+F03,2026-09-07,product_usage,calendar_effect,US Labor Day,false,false,false
+F04,2026-09-09,product_usage,partial_load,only 40% of rows arrived,true,true,false
+F05,2026-09-15,accounts,schema_change,vendor added an industry column,true,false,false
+F06,2026-09-22,billing_events,unit_change,amount_cents sent in dollars,true,true,false
+F07,2026-09-29,product_usage,null_spike,top_feature empty on 35% of rows,true,false,false
+F08,2026-10-01,billing_events,calendar_effect,first-of-month invoicing run,false,false,false
+F09,2026-10-03,product_usage,calendar_effect,German Unity Day,false,false,false
+F10,2026-10-06,billing_events,duplicate_load,the same file loaded twice,true,true,false
+F11,2026-10-09,billing_events,late_load,"file landed 05:20, past the 04:00 SLA but before the run",true,false,false
+F12,2026-10-14,accounts,schema_change,plan renamed to plan_name for one day,true,true,false
+F13,2026-10-20,product_usage,late_load,file missing until the next day,true,true,false
+F14,2026-10-27,billing_events,partial_load,only 30% of rows arrived,true,true,true
+F15,2026-11-01,billing_events,calendar_effect,first-of-month invoicing run,false,false,true
+F16,2026-11-04,product_usage,duplicate_load,the same file loaded twice,true,true,true
+F17,2026-11-10,billing_events,null_spike,account_id empty on 20% of rows,true,true,true
+F18,2026-11-17,accounts,partial_load,snapshot cut off at 50% of accounts,true,true,true
+F19,2026-11-19,product_usage,unit_change,session_minutes sent in seconds,true,true,true
+F20,2026-11-23,billing_events,late_load,"file landed 11:15, after the 06:00 run",true,true,true

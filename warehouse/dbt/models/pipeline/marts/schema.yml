@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dim_accounts
+    description: One row per account, from its latest snapshot with a plan.
+    columns:
+      - name: account_id
+        data_tests: [not_null, unique]
+      - name: plan
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Starter, Growth, Scale]
+  - name: fct_daily_revenue
+    description: Net revenue per day and plan. Plan is `unknown` when the billing event has no matching account.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [revenue_date, plan]
+    columns:
+      - name: revenue_date
+        data_tests: [not_null]
+      - name: net_revenue_usd
+        data_tests: [not_null]
+  - name: fct_account_usage
+    description: Usage per account per day.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [usage_date, account_id]
+    columns:
+      - name: usage_date
+        data_tests: [not_null]
+
+exposures:
+  - name: revenue_dashboard
+    type: dashboard
+    owner: {name: Finance analytics}
+    depends_on: [ref('fct_daily_revenue')]
+  - name: finance_month_close
+    type: analysis
+    owner: {name: Finance}
+    depends_on: [ref('fct_daily_revenue')]
+  - name: usage_health_dashboard
+    type: dashboard
+    owner: {name: Customer success}
+    depends_on: [ref('fct_account_usage')]
+  - name: account_health_scores
+    type: ml
+    owner: {name: Customer success}
+    depends_on: [ref('fct_account_usage'), ref('dim_accounts')]

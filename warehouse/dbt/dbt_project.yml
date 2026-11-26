@@ -1,0 +1,100 @@
+name: ledgerkite_obs
+version: "1.0.0"
+profile: ledgerkite_obs
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  start_date: "2026-07-28"
+  monitor_start_date: "2026-08-27"
+  end_date: "2026-11-24"
+  tuning_end_date: "2026-10-25"
+  # The monitors run at 06:00 UTC for the previous day's data, so a file that
+  # lands after 06:00 is invisible to that run.
+  run_hour: 6
+  freshness_sla_hours: 4
+  z_threshold: 5.0
+  null_rate_jump: 0.05
+  max_duplicate_rate: 0.0
+  # Volume and value metrics are scored on log(1 + x): partial loads, duplicates
+  # and unit changes multiply a number, so they show up as a shift in its log.
+  # z_threshold and min_log_scale were tuned on the first 60 monitored days only
+  # (see docs/decisions.md); the last 30 days are held out.
+  min_log_scale: 0.08
+  dow_min_history: 4
+  flat_min_history: 14
+  # Rules triage, from the "40 data alerts at 6am" post, scaled to a small DAG.
+  critical_min_dependents: 3
+  high_min_dependents: 1
+  critical_max_fp_rate: 0.2
+  noise_min_fp_rate: 0.3
+  near_threshold_margin: 1.2
+  # Keep in sync with prompts/triage_notes.yml (a pytest checks it).
+  prompt_version: v1
+  model: claude-sonnet-5-5
+  notes_path: ../../triage/notes.jsonl
+  runs_path: ../../triage/runs.jsonl
+  monitored_models:
+    - name: stg_billing_events
+      date_column: event_date
+      metrics:
+        - {name: row_count, kind: row_count}
+        - {name: event_id_duplicate_rate, kind: duplicate_rate, column: event_id}
+        - {name: amount_usd_sum, kind: sum, column: amount_usd}
+        - {name: amount_usd_avg, kind: avg, column: amount_usd}
+        - {name: account_id_null_rate, kind: null_rate, column: account_id}
+    - name: stg_product_usage
+      date_column: usage_date
+      metrics:
+        - {name: row_count, kind: row_count}
+        - {name: account_id_duplicate_rate, kind: duplicate_rate, column: account_id}
+        - {name: session_minutes_sum, kind: sum, column: session_minutes}
+        # Someone set this one tight years ago; it is the noisy monitor.
+        - {name: session_minutes_avg, kind: avg, column: session_minutes, z_threshold: 0.8}
+        - {name: top_feature_null_rate, kind: null_rate, column: top_feature}
+    - name: stg_accounts
+      date_column: snapshot_date
+      metrics:
+        - {name: row_count, kind: row_count}
+        - {name: plan_null_rate, kind: null_rate, column: plan}
+    - name: fct_daily_revenue
+      date_column: revenue_date
+      metrics:
+        - {name: net_revenue_usd_sum, kind: sum, column: net_revenue_usd}
+    - name: fct_account_usage
+      date_column: usage_date
+      metrics:
+        - {name: active_accounts, kind: count_distinct, column: account_id}
+
+models:
+  ledgerkite_obs:
+    pipeline:
+      staging:
+        +materialized: view
+        +schema: staging
+      marts:
+        +materialized: table
+        +schema: marts
+    monitoring:
+      staging:
+        +materialized: view
+        +schema: monitoring
+      intermediate:
+        +materialized: table
+        +schema: monitoring
+      marts:
+        +materialized: table
+        +schema: monitoring
+
+seeds:
+  ledgerkite_obs:
+    +schema: raw
+    fault_log:
+      +column_types:
+        data_date: date
+        is_fault: boolean
+        critical: boolean
+        held_out: boolean

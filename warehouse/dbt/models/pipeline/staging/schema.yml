@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_billing_events
+    description: Billing events in dollars. Not deduplicated, so a file loaded twice shows up twice, as it would in most raw layers.
+    columns:
+      - name: event_id
+        data_tests: [not_null]
+      - name: event_date
+        data_tests: [not_null]
+      - name: amount_usd
+        description: amount_cents / 100.
+      - name: _loaded_at
+        description: When the file holding this row was loaded.
+        data_tests: [not_null]
+  - name: stg_product_usage
+    description: Daily product usage per active account.
+    columns:
+      - name: usage_date
+        data_tests: [not_null]
+      - name: account_id
+        data_tests: [not_null]
+      - name: _loaded_at
+        data_tests: [not_null]
+  - name: stg_accounts
+    description: Daily account snapshots.
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: account_id
+        data_tests: [not_null]
+      - name: plan
+        description: Empty on the day the vendor renamed it to plan_name.
+      - name: _loaded_at
+        data_tests: [not_null]

@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uvx ruff check .
+      - run: uvx ruff format --check .
+      - run: uv sync && uv run sqlfluff lint warehouse/dbt/models warehouse/dbt/tests
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run pytest -q
+      - name: Generate 120 days and check the fault log is unchanged (seeded)
+        run: uv run obs generate && git diff --exit-code warehouse/dbt/seeds/fault_log.csv
+      - run: uv run obs load
+      - name: dbt build (pipeline, monitors, rules triage, committed AI notes)
+        run: uv run obs build
+      - name: AI notes from the committed cache, no API key
+        run: uv run obs triage --require-complete
+      - name: Detection, triage, AI accuracy and cost gate against eval/baseline.json
+        run: uv run obs eval --gate
+      - run: uv run obs report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report/

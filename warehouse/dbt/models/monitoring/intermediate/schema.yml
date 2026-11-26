@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_run_calendar
+    description: One monitoring run per data day, at run_hour the next morning.
+    columns:
+      - name: data_date
+        data_tests: [unique, not_null]
+  - name: int_lineage_edges
+    description: Parent/child edges of the pipeline models and exposures, from dbt's graph.
+  - name: int_lineage_closure
+    description: Every (node, ancestor) pair, used for blast radius and upstream failures.
+  - name: int_monitor_observations
+    description: Metric values per monitored model and day, using only rows visible at that day's run.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [relation_name, metric_name, data_date]
+  - name: int_monitor_scores
+    description: Robust log-scale z-scores against a same-weekday and a flat baseline, plus the alert flags.
+  - name: int_freshness_checks
+    description: Load lag per source table and day against the SLA.
+  - name: int_schema_checks
+    description: Columns added or removed per source file versus the previous 7 days.
+  - name: int_alerts
+    description: Every monitor that fired on a monitored day, in one shape.
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+  - name: int_alert_labels
+    description: The planted fault or calendar effect behind each alert, if any.
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+      - name: true_cause
+        data_tests: [not_null]
